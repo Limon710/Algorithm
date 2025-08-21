@@ -1,0 +1,50 @@
+#include <stdio.h>
+
+struct Item {
+    int value;
+    int weight;
+};
+
+void swap(struct Item *a, struct Item *b) {
+    struct Item temp = *a;
+    *a = *b;
+    *b = temp;
+}
+void sortItems(struct Item arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            double r1 = (double)arr[j].value / arr[j].weight;
+            double r2 = (double)arr[j + 1].value / arr[j + 1].weight;
+            if (r1 < r2) {
+                swap(&arr[j], &arr[j + 1]);
+            }
+        }
+    }
+}
+double fractionalKnapsack(int W, struct Item arr[], int n) {
+    sortItems(arr, n);
+    double totalValue = 0.0;
+
+    for (int i = 0; i < n; i++) {
+        if (arr[i].weight <= W) {
+            W -= arr[i].weight;
+            totalValue += arr[i].value;
+        } else {
+            totalValue += arr[i].value * ((double)W / arr[i].weight);
+            break;
+        }
+    }
+
+    return totalValue;
+}
+
+int main() {
+    struct Item items[] = {{60, 10}, {100, 20}, {120, 30}};
+    int n = sizeof(items) / sizeof(items[0]);
+    int W = 50;
+
+    double maxValue = fractionalKnapsack(W, items, n);
+    printf("Maximum value in knapsack = %.2f\n", maxValue);
+
+    return 0;
+}
